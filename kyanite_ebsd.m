@@ -322,6 +322,7 @@ for g = 1:numel(results)
     fit_title(fig_grod, ax_map);
     inset_colorbar(fig_grod, font_size);
     grod_png = fullfile(output_dir, [grain_id '_GROD_map.png']);
+    hide_axes_toolbars(fig_grod);
     exportgraphics(fig_grod, grod_png, 'Resolution', fig_dpi);
     close(fig_grod);
 
@@ -343,6 +344,7 @@ for g = 1:numel(results)
     add_euler_key(fig_euler, r.ebsd.CS, font_size, font_name);
     fit_title(fig_euler, ax_map);
     euler_png = fullfile(output_dir, [grain_id '_Euler_map.png']);
+    hide_axes_toolbars(fig_euler);
     exportgraphics(fig_euler, euler_png, 'Resolution', fig_dpi);
     close(fig_euler);
 
@@ -378,6 +380,7 @@ for g = 1:numel(results)
         fit_title(fig_ref, ax_map);
         inset_colorbar(fig_ref, font_size);
         ref_png = fullfile(output_dir, [grain_id '_ref_misori_map.png']);
+        hide_axes_toolbars(fig_ref);
         exportgraphics(fig_ref, ref_png, 'Resolution', fig_dpi);
         close(fig_ref);
     end
@@ -840,6 +843,7 @@ function plot_cleaning_comparison(r, clean, cmap, font_name, maps_png, summary_p
             (1 - cbar_frac)/2, foot/2);
     end
 
+    hide_axes_toolbars(fig);
     exportgraphics(fig, maps_png, 'Resolution', fig_dpi);
     close(fig);
 
@@ -888,6 +892,7 @@ function plot_cleaning_comparison(r, clean, cmap, font_name, maps_png, summary_p
     legend(axh, leg, 'Location', 'northeast', 'Box', 'off', 'FontSize', 9);
     axh.OuterPosition = cell_box(2);
 
+    hide_axes_toolbars(fig);
     exportgraphics(fig, summary_png, 'Resolution', fig_dpi);
     close(fig);
 end
@@ -1087,6 +1092,19 @@ function draw_reference_marker(ax, ref, refm)
         'MarkerSize', refm.marker_size, 'MarkerFaceColor', refm.marker_color, ...
         'MarkerEdgeColor', 'k', 'LineWidth', 1);
     hold(ax, 'off');
+end
+
+function hide_axes_toolbars(fig)
+% Keep MATLAB's hover axes toolbar (data tips/pan/zoom icons) out of
+% exports. exportgraphics normally omits it, but it can get captured once
+% a figure has been shown on screen (MTEX can make a 'Visible','off'
+% figure visible during an interactive run).
+    for ax = findall(fig, 'Type', 'axes')'
+        if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
+            ax.Toolbar.Visible = 'off';
+        end
+        disableDefaultInteractivity(ax);
+    end
 end
 
 function inset_colorbar(fig, font_size)
